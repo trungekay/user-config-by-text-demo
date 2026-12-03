@@ -1,0 +1,483 @@
+{
+  "version": "1.2.0",
+  "description": "JEV ERP User Configurator - Comprehensive Registry (Permissions, Data Scope, Operational, UI, Notification, AI Copilot & Security Settings). Each key may carry a 'parse' block (Vietnamese keyword hints) that the free-text parser uses; keys without it can only be set via JEV.",
+  "configs": [
+    {
+      "key": "role.system_role",
+      "group": "PERMISSION",
+      "module": "role",
+      "type": "string",
+      "default": "STAFF",
+      "options": ["STAFF", "ACCOUNTANT", "WAREHOUSE_LEAD", "PURCHASING_MANAGER", "ERP_ADMIN"],
+      "sensitive": true,
+      "required_actor_roles": ["ERP_ADMIN"],
+      "description": "Vai trò hệ thống chính của người dùng trong ERP",
+      "parse": {
+        "subjects": ["vai trò", "vai trò hệ thống", "quyền hệ thống", "role", "giảm quyền", "nâng quyền", "chuyển quyền"],
+        "values": {
+          "ERP_ADMIN": ["quản trị hệ thống", "erp admin", "erp_admin", "admin hệ thống", "quản trị viên hệ thống", "admin"],
+          "PURCHASING_MANAGER": ["trưởng phòng mua hàng", "quản lý mua hàng", "purchasing manager", "purchasing_manager"],
+          "WAREHOUSE_LEAD": ["thủ kho", "trưởng kho", "warehouse lead", "warehouse_lead"],
+          "ACCOUNTANT": ["kế toán viên", "nhân viên kế toán", "accountant"],
+          "STAFF": ["nhân viên thường", "staff"]
+        }
+      }
+    },
+    {
+      "key": "scope.branches",
+      "group": "DATA_SCOPE",
+      "module": "scope",
+      "type": "string_array",
+      "default": [],
+      "options": ["HN", "HCM", "DN", "CT"],
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Danh sách mã chi nhánh được phép truy cập dữ liệu (HN: Hà Nội, HCM: Hồ Chí Minh, DN: Đà Nẵng, CT: Cần Thơ)",
+      "parse": {
+        "subjects": ["chi nhánh", "branch", "danh sách chi nhánh", "chi nhánh nào"],
+        "values": {
+          "HN": ["hà nội", "hn", "hanoi"],
+          "HCM": ["hồ chí minh", "hcm", "sài gòn", "sg"],
+          "DN": ["đà nẵng", "dn"],
+          "CT": ["cần thơ", "ct"]
+        },
+        "value_implies_subject": true,
+        "short_codes": ["hn", "hcm", "sg", "dn", "ct"]
+      }
+    },
+    {
+      "key": "scope.warehouses",
+      "group": "DATA_SCOPE",
+      "module": "scope",
+      "type": "string_array",
+      "default": [],
+      "options": ["KHO_HN_01", "KHO_HN_02", "KHO_HCM_01", "KHO_DN_01"],
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Danh sách mã kho được phép thao tác và xem tồn kho",
+      "parse": {
+        "subjects": ["danh sách kho", "các kho", "thêm kho", "cấp kho", "kho được phép", "phạm vi kho", "kho của", "kho nào", "warehouse"],
+        "values": {
+          "KHO_HN_01": ["kho hà nội", "kho hn 01", "kho hn 1", "kho hn1", "kho hn", "hn 01", "hn01", "hn 1", "hà nội", "hn"],
+          "KHO_HN_02": ["kho hn 02", "kho hn 2", "kho hn2", "hn02", "hn 2"],
+          "KHO_HCM_01": ["kho hồ chí minh", "kho hcm 01", "kho hcm 1", "kho hcm", "hcm01", "hcm 01", "hồ chí minh", "hcm", "sài gòn"],
+          "KHO_DN_01": ["kho đà nẵng", "kho dn 01", "kho dn", "dn01", "dn 01", "đà nẵng", "dn"]
+        },
+        "value_implies_subject": true
+      }
+    },
+    {
+      "key": "scope.departments",
+      "group": "DATA_SCOPE",
+      "module": "scope",
+      "type": "string_array",
+      "default": [],
+      "options": ["ACCOUNTING", "PURCHASING", "INVENTORY", "HR", "SALES"],
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Danh sách phòng ban thuộc phạm vi dữ liệu của người dùng",
+      "parse": {
+        "subjects": ["phòng ban", "department", "thêm phòng", "phòng của", "phòng nào", "danh sách phòng"],
+        "values": {
+          "ACCOUNTING": ["kế toán", "accounting"],
+          "PURCHASING": ["mua hàng", "purchasing"],
+          "INVENTORY": ["quản lý kho", "kho vận", "inventory", "tồn kho"],
+          "HR": ["nhân sự", "hr"],
+          "SALES": ["kinh doanh", "bán hàng", "sales"]
+        }
+      }
+    },
+    {
+      "key": "purchasing.order.create",
+      "group": "PERMISSION",
+      "module": "purchasing",
+      "type": "boolean",
+      "default": false,
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Quyền tạo mới đơn mua hàng (PO)",
+      "parse": {
+        "subjects": ["tạo đơn mua", "tạo mới đơn mua", "tạo đơn hàng", "tạo po", "create po", "tạo đơn"]
+      }
+    },
+    {
+      "key": "purchasing.order.approve",
+      "group": "PERMISSION",
+      "module": "purchasing",
+      "type": "boolean",
+      "default": false,
+      "sensitive": true,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Quyền phê duyệt đơn mua hàng (PO)",
+      "parse": {
+        "subjects": ["quyền duyệt đơn mua", "duyệt đơn mua", "duyệt đơn hàng", "duyệt đơn", "duyệt po", "phê duyệt đơn", "phê duyệt po", "approve po", "quyền duyệt"]
+      }
+    },
+    {
+      "key": "purchasing.order.export",
+      "group": "PERMISSION",
+      "module": "purchasing",
+      "type": "boolean",
+      "default": false,
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Quyền xuất dữ liệu đơn mua hàng ra Excel/PDF",
+      "parse": {
+        "subjects": ["xuất đơn mua", "xuất file đơn", "xuất excel đơn", "xuất dữ liệu đơn", "xuất đơn hàng", "xuất po", "export po", "xuất file", "xuất excel"]
+      }
+    },
+    {
+      "key": "purchasing.approval_limit",
+      "group": "SETTING",
+      "module": "purchasing",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 5000000000,
+      "unit": "VND",
+      "sensitive": true,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Hạn mức tiền tối đa được phép duyệt trên mỗi đơn mua hàng (VND, tối đa 5 tỷ)",
+      "parse": {
+        "subjects": ["hạn mức duyệt đơn mua", "hạn mức duyệt đơn", "hạn mức duyệt", "giới hạn duyệt đơn", "giới hạn duyệt", "hạn mức", "mức duyệt", "duyệt tối đa", "hạn duyệt", "approval limit", "giới hạn"],
+        "number": "money"
+      }
+    },
+    {
+      "key": "purchasing.auto_submit_po",
+      "group": "SETTING",
+      "module": "purchasing",
+      "type": "boolean",
+      "default": false,
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Tự động gửi phê duyệt ngay sau khi lưu đơn mua hàng",
+      "parse": {
+        "subjects": ["tự động gửi phê duyệt", "tự động gửi duyệt", "tự động gửi", "auto submit", "tự động trình", "gửi phê duyệt tự động", "tự động submit"]
+      }
+    },
+    {
+      "key": "inventory.stock.adjust",
+      "group": "PERMISSION",
+      "module": "inventory",
+      "type": "boolean",
+      "default": false,
+      "sensitive": true,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Quyền điều chỉnh tồn kho và lập phiếu kiểm kê",
+      "parse": {
+        "subjects": ["điều chỉnh tồn kho", "điều chỉnh kho", "kiểm kê", "phiếu kiểm kê", "stock adjust", "chỉnh sửa tồn kho", "cân tồn kho"]
+      }
+    },
+    {
+      "key": "inventory.default_warehouse",
+      "group": "SETTING",
+      "module": "inventory",
+      "type": "string",
+      "default": "KHO_HN_01",
+      "options": ["KHO_HN_01", "KHO_HN_02", "KHO_HCM_01", "KHO_DN_01"],
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Kho mặc định khi tạo phiếu nhập/xuất kho",
+      "parse": {
+        "subjects": ["kho mặc định", "default warehouse"],
+        "values": {
+          "KHO_HN_01": ["kho hà nội", "kho hn 01", "kho hn 1", "kho hn", "hn 01", "hn01"],
+          "KHO_HN_02": ["kho hn 02", "kho hn 2", "kho hn2", "hn02"],
+          "KHO_HCM_01": ["kho hồ chí minh", "kho hcm 01", "kho hcm", "hcm01"],
+          "KHO_DN_01": ["kho đà nẵng", "kho dn 01", "kho dn", "dn01"]
+        }
+      }
+    },
+    {
+      "key": "inventory.allow_negative_stock",
+      "group": "SETTING",
+      "module": "inventory",
+      "type": "boolean",
+      "default": false,
+      "sensitive": true,
+      "required_actor_roles": ["ERP_ADMIN"],
+      "description": "Cho phép xuất kho khi tồn kho âm",
+      "parse": {
+        "subjects": ["tồn kho âm", "xuất kho âm", "negative stock", "cho phép tồn âm"]
+      }
+    },
+    {
+      "key": "accounting.payment.approve",
+      "group": "PERMISSION",
+      "module": "accounting",
+      "type": "boolean",
+      "default": false,
+      "sensitive": true,
+      "required_actor_roles": ["ERP_ADMIN"],
+      "description": "Quyền duyệt lệnh chi / thanh toán kế toán",
+      "parse": {
+        "subjects": ["duyệt lệnh chi", "duyệt thanh toán", "duyệt chi tiền", "phê duyệt thanh toán", "approve payment", "duyệt chi"]
+      }
+    },
+    {
+      "key": "accounting.default_cost_center",
+      "group": "SETTING",
+      "module": "accounting",
+      "type": "string",
+      "default": "CC_CORP",
+      "options": ["CC_CORP", "CC_HN", "CC_HCM", "CC_DN"],
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Trung tâm chi phí mặc định khi hạch toán chứng từ",
+      "parse": {
+        "subjects": ["trung tâm chi phí", "cost center"],
+        "values": {
+          "CC_CORP": ["cc corp", "công ty", "corp", "toàn công ty", "trụ sở"],
+          "CC_HN": ["cc hn", "hà nội", "hn"],
+          "CC_HCM": ["cc hcm", "hồ chí minh", "hcm"],
+          "CC_DN": ["cc dn", "đà nẵng"]
+        }
+      }
+    },
+    {
+      "key": "hr.employee.view_salary",
+      "group": "PERMISSION",
+      "module": "hr",
+      "type": "boolean",
+      "default": false,
+      "sensitive": true,
+      "required_actor_roles": ["ERP_ADMIN"],
+      "description": "Quyền xem bảng lương nhân sự",
+      "parse": {
+        "subjects": ["xem lương", "xem bảng lương", "bảng lương", "view salary", "xem thông tin lương", "dữ liệu lương"]
+      }
+    },
+    {
+      "key": "ai_copilot.anomaly_alert",
+      "group": "SETTING",
+      "module": "ai_copilot",
+      "type": "boolean",
+      "default": false,
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Bật/tắt cảnh báo bất thường AI (giá mua tăng đột biến, vượt ngân sách, giao dịch trùng)",
+      "parse": {
+        "subjects": ["cảnh báo bất thường", "cảnh báo ai", "ai cảnh báo", "anomaly alert", "cảnh báo giá mua tăng", "cảnh báo giao dịch trùng"]
+      }
+    },
+    {
+      "key": "ai_copilot.auto_suggest",
+      "group": "SETTING",
+      "module": "ai_copilot",
+      "type": "boolean",
+      "default": true,
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Bật/tắt gợi ý tự động từ AI Copilot khi thao tác chứng từ",
+      "parse": {
+        "subjects": ["gợi ý ai", "ai gợi ý", "gợi ý tự động", "tự động gợi ý", "auto suggest", "copilot gợi ý", "gợi ý"]
+      }
+    },
+    {
+      "key": "ai_copilot.confidence_threshold",
+      "group": "SETTING",
+      "module": "ai_copilot",
+      "type": "number",
+      "default": 0.8,
+      "min": 0.5,
+      "max": 0.99,
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Ngưỡng độ tin cậy tối thiểu (0.5 - 0.99) để AI Copilot tự động điền gợi ý",
+      "parse": {
+        "subjects": ["ngưỡng tin cậy", "độ tin cậy", "ngưỡng", "confidence threshold", "threshold"],
+        "number": "ratio"
+      }
+    },
+    {
+      "key": "ui.language",
+      "group": "SETTING",
+      "module": "ui",
+      "type": "string",
+      "default": "vi",
+      "options": ["vi", "en"],
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER", "STAFF"],
+      "description": "Ngôn ngữ hiển thị giao diện ERP (vi: Tiếng Việt, en: English)",
+      "parse": {
+        "subjects": ["ngôn ngữ", "language", "lang"],
+        "values": {
+          "vi": ["tiếng việt", "vietnamese", "tiếng vi", "tiếng vn"],
+          "en": ["tiếng anh", "english", "tiếng en"]
+        },
+        "value_implies_subject": true
+      }
+    },
+    {
+      "key": "ui.theme",
+      "group": "SETTING",
+      "module": "ui",
+      "type": "string",
+      "default": "light",
+      "options": ["light", "dark", "system"],
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER", "STAFF"],
+      "description": "Chế độ giao diện (light, dark, system)",
+      "parse": {
+        "subjects": ["giao diện", "theme", "chế độ giao diện", "kiểu giao diện"],
+        "values": {
+          "light": ["light mode", "light", "theme sáng", "chế độ sáng", "nền sáng", "màu sáng"],
+          "dark": ["dark mode", "dark", "giao diện tối", "theme tối", "chế độ tối", "nền tối", "màu tối", "tối"],
+          "system": ["theo hệ thống", "giao diện hệ thống", "theme system", "system", "mặc định hệ điều hành"]
+        },
+        "value_implies_subject": true
+      }
+    },
+    {
+      "key": "ui.timezone",
+      "group": "SETTING",
+      "module": "ui",
+      "type": "string",
+      "default": "Asia/Ho_Chi_Minh",
+      "options": ["Asia/Ho_Chi_Minh", "Asia/Singapore", "UTC"],
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER", "STAFF"],
+      "description": "Múi giờ hiển thị ngày giờ trên chứng từ và báo cáo",
+      "parse": {
+        "subjects": ["múi giờ", "timezone", "múi giờ hiển thị"],
+        "values": {
+          "Asia/Ho_Chi_Minh": ["hồ chí minh", "việt nam", "vietnam", "hcm", "giờ việt nam"],
+          "Asia/Singapore": ["singapore", "sing"],
+          "UTC": ["utc", "gmt"]
+        }
+      }
+    },
+    {
+      "key": "ui.currency_display",
+      "group": "SETTING",
+      "module": "ui",
+      "type": "string",
+      "default": "VND",
+      "options": ["VND", "USD"],
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER", "STAFF"],
+      "description": "Đơn vị tiền tệ hiển thị mặc định trên dashboard",
+      "parse": {
+        "subjects": ["tiền tệ", "đơn vị tiền", "currency", "đơn vị tiền tệ"],
+        "values": {
+          "VND": ["vnd", "việt nam đồng", "đồng việt nam", "tiền việt"],
+          "USD": ["usd", "đô la", "dollar", "us dollar"]
+        }
+      }
+    },
+    {
+      "key": "ui.default_landing_page",
+      "group": "SETTING",
+      "module": "ui",
+      "type": "string",
+      "default": "dashboard",
+      "options": ["dashboard", "purchasing", "inventory", "accounting", "hr"],
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER", "STAFF"],
+      "description": "Màn hình mặc định mở ra sau khi đăng nhập",
+      "parse": {
+        "subjects": ["màn hình mặc định", "trang mặc định", "landing page", "màn hình sau đăng nhập", "màn hình chính", "trang chủ", "default landing"],
+        "values": {
+          "dashboard": ["dashboard", "bảng điều khiển", "trang tổng quan", "tổng quan"],
+          "purchasing": ["mua hàng", "purchasing", "đơn mua hàng"],
+          "inventory": ["tồn kho", "inventory", "kho"],
+          "accounting": ["kế toán", "accounting"],
+          "hr": ["nhân sự", "hr"]
+        }
+      }
+    },
+    {
+      "key": "notification.email_enabled",
+      "group": "SETTING",
+      "module": "notification",
+      "type": "boolean",
+      "default": true,
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER", "STAFF"],
+      "description": "Bật/tắt nhận thông báo phê duyệt và cảnh báo qua Email",
+      "parse": {
+        "subjects": ["email", "thư điện tử", "mail"]
+      }
+    },
+    {
+      "key": "notification.zalo_oa_enabled",
+      "group": "SETTING",
+      "module": "notification",
+      "type": "boolean",
+      "default": false,
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER", "STAFF"],
+      "description": "Bật/tắt nhận thông báo nhanh qua Zalo OA",
+      "parse": {
+        "subjects": ["zalo"]
+      }
+    },
+    {
+      "key": "notification.digest_frequency",
+      "group": "SETTING",
+      "module": "notification",
+      "type": "string",
+      "default": "realtime",
+      "options": ["realtime", "hourly", "daily"],
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER", "STAFF"],
+      "description": "Tần suất gửi email tổng hợp thông báo (realtime, hourly, daily)",
+      "parse": {
+        "subjects": ["tần suất thông báo", "tổng hợp thông báo", "tần suất", "digest", "email tổng hợp", "thông báo tổng hợp"],
+        "values": {
+          "realtime": ["thời gian thực", "realtime", "real-time", "liên tục", "ngay lập tức"],
+          "hourly": ["hàng giờ", "hourly", "mỗi giờ", "theo giờ"],
+          "daily": ["hàng ngày", "daily", "mỗi ngày", "hằng ngày"]
+        }
+      }
+    },
+    {
+      "key": "notification.approval_reminder_hours",
+      "group": "SETTING",
+      "module": "notification",
+      "type": "number",
+      "default": 24,
+      "min": 1,
+      "max": 72,
+      "unit": "hours",
+      "sensitive": false,
+      "required_actor_roles": ["ERP_ADMIN", "DEPARTMENT_MANAGER"],
+      "description": "Số giờ nhắc nhở lại nếu chứng từ chờ duyệt chưa được xử lý (1 - 72 giờ)",
+      "parse": {
+        "subjects": ["nhắc nhở", "nhắc lại", "reminder", "nhắc duyệt"],
+        "number": "hours"
+      }
+    },
+    {
+      "key": "security.mfa_required",
+      "group": "SETTING",
+      "module": "security",
+      "type": "boolean",
+      "default": false,
+      "sensitive": true,
+      "required_actor_roles": ["ERP_ADMIN"],
+      "description": "Bắt buộc xác thực hai lớp (MFA/OTP) khi đăng nhập",
+      "parse": {
+        "subjects": ["mfa", "2fa", "otp", "xác thực 2 bước", "xác thực hai lớp", "xác thực hai yếu tố", "đăng nhập 2 bước"]
+      }
+    },
+    {
+      "key": "security.session_timeout_minutes",
+      "group": "SETTING",
+      "module": "security",
+      "type": "number",
+      "default": 30,
+      "min": 5,
+      "max": 480,
+      "unit": "minutes",
+      "sensitive": true,
+      "required_actor_roles": ["ERP_ADMIN"],
+      "description": "Thời gian tự động đăng xuất khi không thao tác (5 - 480 phút)",
+      "parse": {
+        "subjects": ["timeout", "thời gian chờ", "phiên đăng nhập", "tự động đăng xuất", "thời gian phiên", "hết hạn phiên", "session timeout", "session"],
+        "number": "minutes"
+      }
+    }
+  ]
+}

@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEV ERP User Configurator — SQLite + Gateway Demo</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; display: grid; gap: 20px; }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .header h1 { margin: 0; font-size: 1.4rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--accent); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    select, input[type="text"] {
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    input[type="text"] { flex: 1; min-width: 260px; }
+    button {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button:hover { opacity: 0.9; }
+    button.secondary { background: #334155; color: var(--text); }
+    button.danger { background: var(--red); color: #fff; }
+    button.success { background: var(--green); color: #052e16; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .chip {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--text); border-color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge.low { background: rgba(34,197,94,.2); color: var(--green); }
+    .badge.medium { background: rgba(245,158,11,.2); color: var(--amber); }
+    .badge.high, .badge.critical { background: rgba(239,68,68,.2); color: var(--red); }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+    }
+    .alert.warn { border-color: var(--amber); }
+    .alert.ok { border-color: var(--green); }
+    .alert.err { border-color: var(--red); }
+    .alert.info { border-color: var(--accent); }
+    code { background: #0b1220; padding: 2px 6px; border-radius: 4px; font-size: 0.82rem; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>JEV ERP User Configurator</h1>
+        <div class="subtitle">SQLite DB + Rust Gateway (<code>mock=true/false</code>) + JEV Classification &amp; Risk Score</div>
+      </div>
+      <button class="secondary" onclick="loadState()">Refresh DB</button>
+    </div>
+
+    <div class="card">
+      <h2>1. Nhập câu lệnh cấu hình (JEV → Gateway Mock → Risk Score)</h2>
+      <div class="row">
+        <select id="actorSelect">
+          <option value="admin_01">admin_01 (ERP_ADMIN)</option>
+          <option value="mgr_01">mgr_01 (DEPARTMENT_MANAGER)</option>
+          <option value="staff_01">staff_01 (STAFF)</option>
+        </select>
+        <input id="cmdInput" type="text" placeholder="Nhập câu lệnh tiếng Việt (VD: Cho anh Nam quyền duyệt đơn mua...)" onkeydown="if(event.key==='Enter')submitCommand()" />
+        <button onclick="submitCommand()">Chạy Pipeline</button>
+      </div>
+      <div class="chips">
+        <span class="chip" onclick="setSample('Cấu hình cho anh Nam: chuyển giao diện sang dark mode, ngôn ngữ tiếng Anh')">Setting nhẹ (Low Risk → Auto Commit)</span>
+        <span class="chip" onclick="setSample('Cho anh Nam kế toán quyền duyệt đơn mua, đặt hạn mức duyệt 50 triệu tại chi nhánh HN và bật cảnh báo AI')">Phân quyền + Hạn mức (High Risk → Hỏi lại)</span>
+        <span class="chip" onclick="setSample('Cho anh A quyền duyệt đơn mua')">Trùng tên anh A (Clarification)</span>
+        <span class="chip" onclick="setSample('Đặt hạn mức duyệt đơn mua cho anh Nam là 999 tỷ')">Vượt hạn mức 999 tỷ (Blocked)</span>
+        <span class="chip" onclick="setSample('anh Nam')">Chỉ gõ tên (hỏi lại)</span>
+        <span class="chip" onclick="setSample('bật dark mode')">Chỉ gõ cài đặt (dùng ngữ cảnh)</span>
+      </div>
+
+      <div id="thinkingBar" style="display:none; margin-top:10px; color:var(--accent); font-size:0.9rem;"></div>
+      <div id="contextBar" style="display:none; margin-top:10px;" class="alert info"></div>
+      <div id="resultBox" style="display:none; margin-top: 14px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+        <h2 style="margin:0;">2. Bảng Users (SQLite: <code>users</code>)</h2>
+        <button class="success" onclick="openUserForm()">+ Thêm User</button>
+      </div>
+      <div id="userFormBox" class="alert" style="display:none; margin-bottom:14px;">
+        <b id="userFormTitle">Thêm User mới</b>
+        <div class="row" style="margin-top:10px;">
+          <input id="uf_id" type="text" placeholder="user_id (VD: user_huy)" style="min-width:140px; flex:0.8;" />
+          <input id="uf_name" type="text" placeholder="Họ tên (VD: Trần Minh Huy)" style="min-width:180px; flex:1.2;" />
+          <input id="uf_aliases" type="text" placeholder="Bí danh (phân cách dấu phẩy)" style="min-width:180px; flex:1;" />
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input id="uf_title" type="text" placeholder="Chức danh (VD: Kế toán)" style="min-width:160px; flex:1;" />
+          <input id="uf_dept" type="text" placeholder="Phòng ban (VD: ACCOUNTING)" style="min-width:140px; flex:1;" />
+          <select id="uf_role">
+            <option value="STAFF">STAFF</option>
+            <option value="ACCOUNTANT">ACCOUNTANT</option>
+            <option value="WAREHOUSE_LEAD">WAREHOUSE_LEAD</option>
+            <option value="PURCHASING_MANAGER">PURCHASING_MANAGER</option>
+            <option value="ERP_ADMIN">ERP_ADMIN</option>
+          </select>
+          <button class="success" onclick="saveUser()">Lưu</button>
+          <button class="secondary" onclick="closeUserForm()">Hủy</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>user_id</th>
+              <th>Họ tên</th>
+              <th>Role</th>
+              <th>Chi nhánh</th>
+              <th>Duyệt PO</th>
+              <th>Hạn mức (VND)</th>
+              <th>Theme / Lang</th>
+              <th>Zalo / Email</th>
+              <th>MFA</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Nhật ký Audit &amp; Risk Score (SQLite: <code>audit_logs</code>)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>audit_id</th>
+              <th>Actor → Target</th>
+              <th>Câu lệnh</th>
+              <th>Risk</th>
+              <th>Thay đổi</th>
+              <th>Trạng thái / Rollback</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function setSample(text) {
+      document.getElementById('cmdInput').value = text;
+      document.getElementById('cmdInput').focus();
+    }
+
+    async function loadState() {
+      const res = await fetch('/api/state');
+      const data = await res.json();
+      window.__users = data.users || [];
+      renderUsers(window.__users);
+      renderAudits(data.audit_logs || []);
+    }
+
+    function renderContext(data) {
+      const bar = document.getElementById('contextBar');
+      const targetId = data?.context_target ?? (data?.target_user_id || null);
+      if (!targetId && !data?.context_note) { bar.style.display = 'none'; return; }
+      const u = (window.__users || []).find(x => x.user_id === targetId);
+      const label = u ? `${esc(u.full_name)} (${esc(u.user_id)})` : targetId ? esc(targetId) : null;
+      bar.style.display = 'block';
+      bar.innerHTML = `
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            ${label ? `<b>Ngữ cảnh:</b> đang làm việc với <code>${label}</code>` : ''}
+            ${data.context_note ? `<div class="muted" style="margin-top:4px;">Câu hỏi đang chờ: ${esc(data.context_note)}</div>` : ''}
+          </div>
+          <button class="secondary" onclick="clearContext()">Xoá ngữ cảnh</button>
+        </div>`;
+    }
+
+    async function clearContext() {
+      const actor_id = document.getElementById('actorSelect').value;
+      const data = await postJSON('/api/context', { actor_id, command: '' });
+      renderError2(data.message || 'Đã xoá ngữ cảnh.');
+      renderContext({});
+      await loadState();
+    }
+
+    function renderError2(message) {
+      const box = document.getElementById('resultBox');
+      box.style.display = 'block';
+      box.innerHTML = `<div class="alert ok">↩️ ${esc(message)}</div>`;
+    }
+
+    function renderUsers(users) {
+      const tbody = document.getElementById('usersBody');
+      tbody.innerHTML = users.map(u => {
+        const c = u.config || {};
+        return `<tr>
+          <td><code>${esc(u.user_id)}</code></td>
+          <td>${esc(u.full_name)}<br><small style="color:var(--muted)">${esc(u.title)}</small></td>
+          <td><code>${esc(c['role.system_role'] || u.system_role)}</code></td>
+          <td>${esc((c['scope.branches'] || []).join(', ')) || '-'}</td>
+          <td>${c['purchasing.order.approve'] ? '✅' : '❌'}</td>
+          <td>${Number(c['purchasing.approval_limit'] || 0).toLocaleString('vi-VN')}</td>
+          <td>${esc(c['ui.theme'] || '-')} / ${esc(c['ui.language'] || '-')}</td>
+          <td>${c['notification.zalo_oa_enabled'] ? 'Zalo' : '-'} / ${c['notification.email_enabled'] ? 'Email' : '-'}</td>
+          <td>${c['security.mfa_required'] ? '🔒 ON' : 'OFF'}</td>
+          <td style="white-space:nowrap;">
+            <button class="secondary" style="padding:4px 8px; font-size:0.78rem;" onclick="openUserForm('${esc(u.user_id)}')">Sửa</button>
+            <button class="danger" style="padding:4px 8px; font-size:0.78rem;" onclick="deleteUser('${esc(u.user_id)}')">Xóa</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    let editingUserId = null;
+
+    function openUserForm(userId = null) {
+      editingUserId = userId;
+      const box = document.getElementById('userFormBox');
+      const idEl = document.getElementById('uf_id');
+      box.style.display = 'block';
+      if (userId) {
+        const u = (window.__users || []).find(x => x.user_id === userId);
+        document.getElementById('userFormTitle').innerText = `Sửa User: ${userId}`;
+        idEl.value = u.user_id;
+        idEl.disabled = true;
+        document.getElementById('uf_name').value = u.full_name || '';
+        document.getElementById('uf_aliases').value = (u.aliases || []).join(', ');
+        document.getElementById('uf_title').value = u.title || '';
+        document.getElementById('uf_dept').value = u.department || '';
+        document.getElementById('uf_role').value = (u.config && u.config['role.system_role']) || u.system_role || 'STAFF';
+      } else {
+        document.getElementById('userFormTitle').innerText = 'Thêm User mới';
+        idEl.value = '';
+        idEl.disabled = false;
+        document.getElementById('uf_name').value = '';
+        document.getElementById('uf_aliases').value = '';
+        document.getElementById('uf_title').value = '';
+        document.getElementById('uf_dept').value = 'PURCHASING';
+        document.getElementById('uf_role').value = 'STAFF';
+      }
+    }
+
+    function closeUserForm() {
+      document.getElementById('userFormBox').style.display = 'none';
+      editingUserId = null;
+    }
+
+    async function saveUser() {
+      const actor_id = document.getElementById('actorSelect').value;
+      const user_id = document.getElementById('uf_id').value.trim();
+      const full_name = document.getElementById('uf_name').value.trim();
+      const aliases = document.getElementById('uf_aliases').value.split(',').map(s => s.trim()).filter(Boolean);
+      const title = document.getElementById('uf_title').value.trim();
+      const department = document.getElementById('uf_dept').value.trim();
+      const system_role = document.getElementById('uf_role').value;
+      if (!user_id || !full_name) { alert('Vui lòng nhập user_id và Họ tên.'); return; }
+
+      const endpoint = editingUserId ? '/api/users/update' : '/api/users';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ actor_id, user_id, full_name, aliases, title, department, system_role })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        alert(data.message || 'Thao tác thất bại');
+        return;
+      }
+      closeUserForm();
+      renderError2(data.message);
+      await loadState();
+    }
+
+    async function deleteUser(user_id) {
+      if (!confirm(`Xóa người dùng '${user_id}' khỏi SQLite?`)) return;
+      const actor_id = document.getElementById('actorSelect').value;
+      const res = await fetch('/api/users/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ actor_id, user_id })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        alert(data.message || 'Không thể xóa');
+        return;
+      }
+      renderError2(data.message);
+      await loadState();
+    }
+
+    function renderAudits(audits) {
+      const tbody = document.getElementById('auditBody');
+      if (!audits.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted)">Chưa có bản ghi audit nào.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = audits.map(a => {
+        const cls = (a.risk_level || 'LOW').toLowerCase();
+        const changes = (a.changes || []).map(d =>
+          `<div><code>${esc(d.key)}</code>: ${esc(JSON.stringify(d.old_value))} → <b>${esc(JSON.stringify(d.new_value))}</b></div>`
+        ).join('');
+        const actionHtml = a.rolled_back
+          ? '<span style="color:var(--muted)">Đã rollback</span>'
+          : `<button class="danger" onclick="rollback('${esc(a.audit_id)}')">Rollback</button>`;
+        return `<tr>
+          <td><code>${esc(a.audit_id)}</code></td>
+          <td><code>${esc(a.actor_id)}</code> → <code>${esc(a.target_user_id)}</code></td>
+          <td>${esc(a.raw_command)}</td>
+          <td><span class="badge ${cls}">${esc(a.risk_level)} (${Number(a.risk_score).toFixed(2)})</span></td>
+          <td>${changes}</td>
+          <td>${actionHtml}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function postJSON(url, body) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      let data = {};
+      try { data = await res.json(); } catch (_) {}
+      if (!res.ok && data.error) {
+        return { __error: data.error };
+      }
+      return data;
+    }
+
+    async function submitCommand(extra = {}) {
+      const actor_id = document.getElementById('actorSelect').value;
+      const command = document.getElementById('cmdInput').value.trim();
+      if (!command) return;
+
+      const tBar = document.getElementById('thinkingBar');
+      const t0 = performance.now();
+      tBar.style.display = 'block';
+      tBar.innerText = '⏳ Đang thinking... 0.0s';
+      const timer = setInterval(() => {
+        const s = ((performance.now() - t0) / 1000).toFixed(1);
+        tBar.innerText = `⏳ Đang thinking... ${s}s`;
+      }, 100);
+
+      let data;
+      try {
+        data = await postJSON('/api/command', { actor_id, command, ...extra });
+      } finally {
+        clearInterval(timer);
+      }
+      const elapsedSec = ((performance.now() - t0) / 1000).toFixed(2);
+      tBar.innerText = `⏱️ Thời gian thinking: ${elapsedSec}s`;
+
+      if (data.__error) {
+        renderError(data.__error);
+        return;
+      }
+      renderResult(data, command, elapsedSec);
+      renderContext(data);
+      await loadState();
+    }
+
+    function renderError(message) {
+      const box = document.getElementById('resultBox');
+      box.style.display = 'block';
+      box.innerHTML = `<div class="alert err">❌ ${esc(message)}</div>`;
+    }
+
+    function renderResult(data, sentCommand, elapsedSec = null) {
+      const box = document.getElementById('resultBox');
+      box.style.display = 'block';
+      const timeBadge = elapsedSec ? `<span class="badge" style="background:rgba(56,189,248,.18); color:var(--accent); margin-left:6px;">⏱️ ${elapsedSec}s</span>` : '';
+
+      if (data.status === 'NEEDS_CLARIFICATION') {
+        const candidates = data.candidates || [];
+        const origCmd = sentCommand || data.original_command || '';
+        const kind = data.kind || 'unknown';
+        const origEsc = esc(origCmd).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+        const candButtons = candidates.map(c =>
+          `<button class="success" onclick="chooseCandidate('${origEsc}', '${esc(c.user_id)}')">Chọn: ${esc(c.full_name)} (${esc(c.user_id)})</button>`
+        ).join(' ');
+
+        const af = data.auto_fill || null;
+        if (af && af.draft_text) {
+          document.getElementById('cmdInput').value = af.draft_text;
+        }
+        const afHtml = renderAutoFillHtml(af);
+
+        let replyRow = '';
+        if (kind === 'target') {
+          replyRow = `<div class="row" style="margin-top:10px;">
+            <input id="clarifyInput" type="text" placeholder="Hoặc gõ tên / mã nhân viên chính xác (VD: user_a_01)..." />
+            <button onclick="replyTarget('${origEsc}')">Gửi trả lời</button>
+          </div>`;
+        } else if (kind === 'value') {
+          replyRow = `<div class="row" style="margin-top:10px;">
+            <input id="clarifyInput" type="text" placeholder="Gõ giá trị (VD: 50 triệu, tối, tiếng Anh, 30 phút, HN...)" onkeydown="if(event.key==='Enter')replyValue()" />
+            <button onclick="replyValue()">Gửi giá trị</button>
+          </div>`;
+        } else {
+          replyRow = `<div class="row" style="margin-top:10px;">
+            <input id="clarifyInput" type="text" placeholder="Gõ lại yêu cầu cụ thể hơn (VD: bật dark mode, xóa user_nam, đặt hạn mức 50 triệu...)" onkeydown="if(event.key==='Enter')replyValue()" />
+            <button onclick="replyValue()">Gửi trả lời</button>
+          </div>`;
+        }
+
+        box.innerHTML = `<div class="alert warn">
+          <b>[${esc(data.operation_group)}]</b>${timeBadge} <span class="muted">${esc(data.jev_telemetry || '')}</span><br>
+          <div style="margin-top:4px;">${esc(data.message)}</div>
+          ${candButtons ? `<div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">${candButtons}</div>` : ''}
+          ${afHtml}
+          ${replyRow}
+          ${data.target_user_id ? `<div class="muted" style="margin-top:8px;">Người dùng đang được cấu hình: <code>${esc(data.target_user_id)}</code></div>` : ''}
+        </div>`;
+        renderContext(data);
+        const input = document.getElementById('clarifyInput');
+        if (input) input.focus();
+        return;
+      }
+
+      if (data.status === 'UNSUPPORTED') {
+        const af = data.auto_fill || null;
+        if (af && af.draft_text) {
+          document.getElementById('cmdInput').value = af.draft_text;
+        }
+        const afHtml = renderAutoFillHtml(af);
+        box.innerHTML = `<div class="alert warn">
+          <b>[CHƯA HIỂU YÊU CẦU]</b>${timeBadge} <span class="muted">${esc(data.jev_telemetry || '')}</span><br>
+          <div style="margin-top:4px;">Mình chưa hiểu rõ thao tác bạn muốn thực hiện. Bạn muốn thêm/sửa/xóa user hay chỉnh quyền/setting nào?</div>
+          ${afHtml}
+          <div class="row" style="margin-top:10px;">
+            <input id="clarifyInput" type="text" placeholder="Nhập lại rõ hơn (VD: xóa user_nam, bật dark mode cho Nam...)" onkeydown="if(event.key==='Enter')replyValue()" />
+            <button onclick="replyValue()">Gửi lại</button>
+          </div>
+        </div>`;
+        const input = document.getElementById('clarifyInput');
+        if (input) input.focus();
+        return;
+      }
+
+      if (data.status === 'NO_CHANGE') {
+        box.innerHTML = `<div class="alert info">
+          <b>[${esc(data.operation_group || data.status)}]</b>${timeBadge} <span class="muted">${esc(data.jev_telemetry || '')}</span><br>
+          <div style="margin-top:4px;">${esc(data.message)}</div>
+        </div>`;
+        return;
+      }
+
+      const riskCls = (data.risk_level || 'LOW').toLowerCase();
+      const diffsRows = (data.diffs || []).map(d => `
+        <tr>
+          <td><code>${esc(d.key)}</code></td>
+          <td><code>${esc(d.op)}</code></td>
+          <td>${esc(JSON.stringify(d.old_value))}</td>
+          <td><b>${esc(JSON.stringify(d.new_value))}</b></td>
+          <td>${d.sensitive ? '⚠️ Yes' : 'No'}</td>
+        </tr>
+      `).join('');
+
+      let banner = '';
+      if (data.status === 'AUTO_COMMITTED') {
+        banner = `<div class="alert ok">✅ <b>Risk Score THẤP (${Number(data.risk_score).toFixed(2)})</b> → Tự động gọi lại Gateway (<code>mock=false</code>) và ghi vào SQLite! (<code>${esc(data.audit_id || '')}</code>)</div>`;
+      } else if (data.status === 'AWAITING_CONFIRMATION') {
+        banner = `<div class="alert warn">
+          ⚠️ <b>Risk Score CAO (${Number(data.risk_score).toFixed(2)})</b> → Dừng ở bước <code>mock=true</code>, cần bạn xác nhận trước khi ghi vào SQLite!
+          <div style="margin-top:10px; display:flex; gap:10px;">
+            <button class="success" onclick="confirmPending('${esc(data.pending_id || '')}')">Xác nhận áp dụng thật (mock=false)</button>
+            <button class="secondary" onclick="document.getElementById('resultBox').style.display='none'">Hủy</button>
+          </div>
+        </div>`;
+      } else if (data.status === 'BLOCKED') {
+        banner = `<div class="alert err">❌ <b>Bị chặn ở bước Gateway Mock</b>: ${(data.errors || []).map(esc).join('; ')}</div>`;
+      }
+
+      box.innerHTML = `
+        <div class="alert">
+          <div><b>1. JEV Classification:</b> <code>${esc(data.operation_group)}</code> <small class="muted">(${esc(data.jev_telemetry || '')})</small></div>
+          <div><b>2. Gateway Mock:</b> <code>${esc(data.mock_tx_id || '-')}</code> | <b>3. JEV Risk Score:</b> <span class="badge ${riskCls}">${esc(data.risk_level || 'LOW')} (${Number(data.risk_score || 0).toFixed(2)})</span></div>
+          <div style="margin-top:6px;" class="muted">Lý do: ${(data.risk_reasons || []).map(esc).join(' • ')}</div>
+          ${data.summary ? `<div style="margin-top:6px;">${esc(data.summary)}</div>` : ''}
+          ${(data.notes || []).length ? `<div class="alert warn" style="margin-top:8px;">⚠️ ${(data.notes || []).map(esc).join('<br>⚠️ ')}</div>` : ''}
+          ${diffsRows ? `<table style="margin-top:10px;"><thead><tr><th>Key</th><th>Op</th><th>Old</th><th>New</th><th>Sensitive</th></tr></thead><tbody>${diffsRows}</tbody></table>` : ''}
+          ${banner}
+        </div>
+      `;
+    }
+
+    function renderAutoFillHtml(af) {
+      if (!af) return '';
+      const opts = af.quick_options || [];
+      const chips = opts.map(o => {
+        const ft = esc(o.fill_text || '').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+        const mode = esc(o.mode || 'command');
+        return `<span class="chip" style="border-color:var(--accent); color:var(--text);" onclick="applyQuickOption('${ft}', '${mode}')">${esc(o.label)}</span>`;
+      }).join(' ');
+      return `
+        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);">
+          <div style="font-size:0.82rem; color:var(--accent);">✨ Đã tự điền bản nháp vào ô nhập bên trên (bạn có thể sửa hoặc bấm chọn nhanh):</div>
+          ${chips ? `<div class="chips" style="margin-top:6px;">${chips}</div>` : ''}
+        </div>
+      `;
+    }
+
+    async function applyQuickOption(fillText, mode) {
+      if (mode === 'value') {
+        const ci = document.getElementById('clarifyInput');
+        if (ci) {
+          ci.value = fillText;
+          await replyValue();
+          return;
+        }
+      }
+      document.getElementById('cmdInput').value = fillText;
+      await submitCommand();
+    }
+
+    async function chooseCandidate(origCmd, userId) {
+      document.getElementById('cmdInput').value = origCmd;
+      await submitCommand({ target_user_id: userId });
+    }
+
+    async function replyTarget(origCmd) {
+      const reply = (document.getElementById('clarifyInput').value || '').trim();
+      if (!reply) return;
+      document.getElementById('cmdInput').value = `${origCmd} cho ${reply}`;
+      await submitCommand();
+    }
+
+    async function replyValue() {
+      const reply = (document.getElementById('clarifyInput').value || '').trim();
+      if (!reply) return;
+      document.getElementById('cmdInput').value = reply;
+      await submitCommand();
+    }
+
+    async function confirmPending(pending_id) {
+      const data = await postJSON('/api/confirm', { pending_id });
+      const box = document.getElementById('resultBox');
+      box.style.display = 'block';
+      if (data.__error) {
+        box.innerHTML = `<div class="alert err">❌ ${esc(data.__error)}</div>`;
+      } else if (data.success) {
+        box.innerHTML = `<div class="alert ok">✅ Đã gọi Gateway (<code>mock=false</code>) và lưu vào SQLite! <code>audit_id = ${esc(data.audit_id || '')}</code></div>`;
+      } else {
+        box.innerHTML = `<div class="alert err">❌ Áp dụng thất bại: ${(data.errors || []).map(esc).join('; ')}</div>`;
+      }
+      await loadState();
+    }
+
+    async function rollback(audit_id) {
+      const data = await postJSON('/api/rollback', { audit_id });
+      const box = document.getElementById('resultBox');
+      box.style.display = 'block';
+      if (data.success === false) {
+        box.innerHTML = `<div class="alert err">❌ ${esc(data.message || 'Rollback thất bại')}</div>`;
+      } else {
+        box.innerHTML = `<div class="alert ok">↩️ ${esc(data.message || 'Đã rollback')}</div>`;
+      }
+      await loadState();
+    }
+
+    loadState();
+  </script>
+</body>
+</html>

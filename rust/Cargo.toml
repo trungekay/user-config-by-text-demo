@@ -1,0 +1,17 @@
+[package]
+name = "jev_erp_user_config"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+jev = "0.1.2"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dotenvy = "0.15"
+uuid = { version = "1", features = ["v4"] }
+chrono = "0.4"
+regex = "1"
+reqwest = { version = "0.13", features = ["blocking", "json"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+tiny_http = "0.12"

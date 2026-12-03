@@ -1,0 +1,351 @@
+[
+  {
+    "id": "TC01",
+    "category": "LOW_RISK_SETTING",
+    "actor_id": "admin_01",
+    "command": "Cấu hình cho anh Nam: chuyển giao diện sang dark mode, ngôn ngữ tiếng Anh",
+    "expected_outcome": "AUTO_COMMITTED",
+    "expected_group": "SETTING",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "ui.theme": "dark",
+      "ui.language": "en"
+    }
+  },
+  {
+    "id": "TC02",
+    "category": "LOW_RISK_SETTING",
+    "actor_id": "admin_01",
+    "command": "Đổi giao diện cho anh Nam sang light mode và ngôn ngữ tiếng Việt",
+    "expected_outcome": "AUTO_COMMITTED",
+    "expected_group": "SETTING",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "ui.theme": "light",
+      "ui.language": "vi"
+    }
+  },
+  {
+    "id": "TC03",
+    "category": "LOW_RISK_SETTING",
+    "actor_id": "admin_01",
+    "command": "Đổi giao diện cho anh Nam sang theme system",
+    "expected_outcome": "AUTO_COMMITTED",
+    "expected_group": "SETTING",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "ui.theme": "system"
+    }
+  },
+  {
+    "id": "TC04",
+    "category": "LOW_RISK_SETTING",
+    "actor_id": "admin_01",
+    "command": "Bật thông báo qua Zalo và tắt email cho anh Nam, tần suất tổng hợp daily, nhắc nhở sau 12 giờ",
+    "expected_outcome": "AUTO_COMMITTED",
+    "expected_group": "SETTING",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "notification.zalo_oa_enabled": true,
+      "notification.email_enabled": false,
+      "notification.digest_frequency": "daily",
+      "notification.approval_reminder_hours": 12
+    }
+  },
+  {
+    "id": "TC05",
+    "category": "LOW_RISK_SETTING",
+    "actor_id": "admin_01",
+    "command": "Tắt thông báo qua Zalo và bật email cho anh Nam",
+    "expected_outcome": "AUTO_COMMITTED",
+    "expected_group": "SETTING",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "notification.zalo_oa_enabled": false,
+      "notification.email_enabled": true
+    }
+  },
+  {
+    "id": "TC06",
+    "category": "LOW_RISK_SETTING",
+    "actor_id": "admin_01",
+    "command": "Bật cảnh báo AI và đặt ngưỡng tin cậy AI 0.85 cho chị Lan",
+    "expected_outcome": "AUTO_COMMITTED",
+    "expected_group": "SETTING",
+    "expected_target": "mgr_01",
+    "expected_diffs": {
+      "ai_copilot.anomaly_alert": true,
+      "ai_copilot.confidence_threshold": 0.85
+    }
+  },
+  {
+    "id": "TC07",
+    "category": "LOW_RISK_SETTING",
+    "actor_id": "admin_01",
+    "command": "Tắt cảnh báo AI cho chị Lan",
+    "expected_outcome": "AUTO_COMMITTED",
+    "expected_group": "SETTING",
+    "expected_target": "mgr_01",
+    "expected_diffs": {
+      "ai_copilot.anomaly_alert": false
+    }
+  },
+  {
+    "id": "TC08",
+    "category": "LOW_RISK_SETTING",
+    "actor_id": "staff_01",
+    "command": "Đổi giao diện cho Bình sang dark mode và bật thông báo qua Zalo",
+    "expected_outcome": "AUTO_COMMITTED",
+    "expected_group": "SETTING",
+    "expected_target": "staff_01",
+    "expected_diffs": {
+      "ui.theme": "dark",
+      "notification.zalo_oa_enabled": true
+    }
+  },
+  {
+    "id": "TC09",
+    "category": "LOW_RISK_SCOPE",
+    "actor_id": "admin_01",
+    "command": "Thêm chi nhánh HN và DN cho anh Nam",
+    "expected_outcome": "AUTO_COMMITTED",
+    "expected_group": "DATA_SCOPE",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "scope.branches": ["HCM", "HN", "DN"]
+    }
+  },
+  {
+    "id": "TC10",
+    "category": "LOW_RISK_SCOPE",
+    "actor_id": "admin_01",
+    "command": "Gỡ chi nhánh HN của anh Nam",
+    "expected_outcome": "AUTO_COMMITTED",
+    "expected_group": "DATA_SCOPE",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "scope.branches": ["HCM", "DN"]
+    }
+  },
+  {
+    "id": "TC11",
+    "category": "LOW_RISK_RESET",
+    "actor_id": "admin_01",
+    "command": "Đặt lại giao diện cho Bình về mặc định",
+    "expected_outcome": "AUTO_COMMITTED",
+    "expected_group": "SETTING",
+    "expected_target": "staff_01",
+    "expected_diffs": {
+      "ui.theme": "light"
+    }
+  },
+  {
+    "id": "TC12",
+    "category": "LOW_RISK_SCOPE",
+    "actor_id": "admin_01",
+    "command": "Cấp tất cả chi nhánh cho Bình",
+    "expected_outcome": "AUTO_COMMITTED",
+    "expected_group": "DATA_SCOPE",
+    "expected_target": "staff_01",
+    "expected_diffs": {
+      "scope.branches": ["HN", "HCM", "DN", "CT"]
+    }
+  },
+  {
+    "id": "TC13",
+    "category": "LOW_RISK_SCOPE",
+    "actor_id": "admin_01",
+    "command": "Xóa hết chi nhánh của Bình",
+    "expected_outcome": "AUTO_COMMITTED",
+    "expected_group": "DATA_SCOPE",
+    "expected_target": "staff_01",
+    "expected_diffs": {
+      "scope.branches": []
+    }
+  },
+  {
+    "id": "TC14",
+    "category": "HIGH_RISK_PERMISSION",
+    "actor_id": "admin_01",
+    "command": "Cho anh Nam kế toán quyền duyệt đơn mua, đặt hạn mức duyệt 50 triệu tại chi nhánh HN và bật cảnh báo AI",
+    "expected_outcome": "AWAITING_CONFIRMATION",
+    "expected_group": "MIXED",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "purchasing.order.approve": true,
+      "purchasing.approval_limit": 50000000,
+      "scope.branches": ["HCM", "DN", "HN"],
+      "ai_copilot.anomaly_alert": true
+    }
+  },
+  {
+    "id": "TC15",
+    "category": "HIGH_RISK_ROLE",
+    "actor_id": "admin_01",
+    "command": "Cho nam lên role admin",
+    "expected_outcome": "AWAITING_CONFIRMATION",
+    "expected_group": "PERMISSION",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "role.system_role": "ERP_ADMIN"
+    }
+  },
+  {
+    "id": "TC16",
+    "category": "HIGH_RISK_ROLE",
+    "actor_id": "admin_01",
+    "command": "Cài cho Quản giảm quyền xuống PURCHASING_MANAGER",
+    "expected_outcome": "AWAITING_CONFIRMATION",
+    "expected_group": "PERMISSION",
+    "expected_target": "admin_01",
+    "expected_diffs": {
+      "role.system_role": "PURCHASING_MANAGER"
+    }
+  },
+  {
+    "id": "TC17",
+    "category": "HIGH_RISK_SECURITY",
+    "actor_id": "admin_01",
+    "command": "Bật MFA và đặt timeout 60 phút cho anh Nam",
+    "expected_outcome": "AWAITING_CONFIRMATION",
+    "expected_group": "SETTING",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "security.mfa_required": true,
+      "security.session_timeout_minutes": 60
+    }
+  },
+  {
+    "id": "TC18",
+    "category": "HIGH_RISK_SECURITY",
+    "actor_id": "admin_01",
+    "command": "Tắt MFA cho anh Nam",
+    "expected_outcome": "AWAITING_CONFIRMATION",
+    "expected_group": "SETTING",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "security.mfa_required": false
+    }
+  },
+  {
+    "id": "TC19",
+    "category": "HIGH_RISK_PERMISSION",
+    "actor_id": "admin_01",
+    "command": "Cho anh Nam quyền điều chỉnh tồn kho và duyệt thanh toán kế toán",
+    "expected_outcome": "AWAITING_CONFIRMATION",
+    "expected_group": "PERMISSION",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "inventory.stock.adjust": true,
+      "accounting.payment.approve": true
+    }
+  },
+  {
+    "id": "TC20",
+    "category": "HIGH_RISK_PERMISSION",
+    "actor_id": "admin_01",
+    "command": "Cho anh Nam quyền xem bảng lương",
+    "expected_outcome": "AWAITING_CONFIRMATION",
+    "expected_group": "PERMISSION",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "hr.employee.view_salary": true
+    }
+  },
+  {
+    "id": "TC21",
+    "category": "HIGH_RISK_REVOKE",
+    "actor_id": "admin_01",
+    "command": "Bỏ quyền duyệt đơn mua của anh Nam",
+    "expected_outcome": "AWAITING_CONFIRMATION",
+    "expected_group": "PERMISSION",
+    "expected_target": "user_nam",
+    "expected_diffs": {
+      "purchasing.order.approve": false
+    }
+  },
+  {
+    "id": "TC22",
+    "category": "CLARIFICATION",
+    "actor_id": "admin_01",
+    "command": "Cho anh A quyền duyệt đơn mua",
+    "expected_outcome": "NEEDS_CLARIFICATION",
+    "expected_group": "NEEDS_CLARIFICATION",
+    "expected_target": null
+  },
+  {
+    "id": "TC23",
+    "category": "CLARIFICATION",
+    "actor_id": "admin_01",
+    "command": "Bật MFA cho người dùng không tồn tại XYZ",
+    "expected_outcome": "NEEDS_CLARIFICATION",
+    "expected_group": "NEEDS_CLARIFICATION",
+    "expected_target": null
+  },
+  {
+    "id": "TC24",
+    "category": "CLARIFICATION_RESOLVED",
+    "actor_id": "admin_01",
+    "command": "Cho anh A quyền duyệt đơn mua (user_a_01)",
+    "expected_outcome": "AWAITING_CONFIRMATION",
+    "expected_group": "PERMISSION",
+    "expected_target": "user_a_01",
+    "expected_diffs": {
+      "purchasing.order.approve": true
+    }
+  },
+  {
+    "id": "TC25",
+    "category": "BLOCKED_CONSTRAINT",
+    "actor_id": "admin_01",
+    "command": "Đặt hạn mức duyệt đơn mua cho anh Nam là 999 tỷ",
+    "expected_outcome": "BLOCKED",
+    "expected_group": "SETTING",
+    "expected_target": "user_nam"
+  },
+  {
+    "id": "TC26",
+    "category": "BLOCKED_CONSTRAINT",
+    "actor_id": "admin_01",
+    "command": "Đặt ngưỡng tin cậy AI 1.5 cho anh Nam",
+    "expected_outcome": "BLOCKED",
+    "expected_group": "SETTING",
+    "expected_target": "user_nam"
+  },
+  {
+    "id": "TC27",
+    "category": "BLOCKED_CONSTRAINT",
+    "actor_id": "admin_01",
+    "command": "Đặt timeout 999 phút cho anh Nam",
+    "expected_outcome": "BLOCKED",
+    "expected_group": "SETTING",
+    "expected_target": "user_nam"
+  },
+  {
+    "id": "TC28",
+    "category": "BLOCKED_RBAC",
+    "actor_id": "staff_01",
+    "command": "Cho anh Nam kế toán quyền duyệt đơn mua",
+    "expected_outcome": "BLOCKED",
+    "expected_group": "PERMISSION",
+    "expected_target": "user_nam"
+  },
+  {
+    "id": "TC29",
+    "category": "BLOCKED_RBAC",
+    "actor_id": "mgr_01",
+    "command": "Cho anh Nam lên role ERP_ADMIN",
+    "expected_outcome": "BLOCKED",
+    "expected_group": "PERMISSION",
+    "expected_target": "user_nam"
+  },
+  {
+    "id": "TC30",
+    "category": "UNSUPPORTED",
+    "actor_id": "admin_01",
+    "command": "Hôm nay thời tiết thế nào",
+    "expected_outcome": "UNSUPPORTED",
+    "expected_group": "UNSUPPORTED",
+    "expected_target": null
+  }
+]
